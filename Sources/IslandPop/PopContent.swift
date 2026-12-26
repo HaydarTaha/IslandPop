@@ -44,10 +44,8 @@ struct PopContent: View {
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 if case .progress(let value) = pop.activity {
-                    ProgressView(value: min(max(value, 0), 1))
-                        .progressViewStyle(.linear)
-                        .tint(pop.tint)
-                        .padding(.top, 6)
+                    ProgressBar(value: min(max(value, 0), 1), tint: pop.tint)
+                        .padding(.top, 8)
                 }
             }
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 4)
@@ -90,5 +88,26 @@ struct PopContent: View {
         }
         .buttonStyle(.plain)
         .fixedSize(horizontal: !isStacked, vertical: true)
+    }
+}
+
+/// Drawn here because macOS turns the system's bar gray in a window that isn't active, and a pop's window never is.
+private struct ProgressBar: View {
+    let value: Double
+    let tint: Color
+
+    var body: some View {
+        Capsule()
+            .fill(.white.opacity(0.18))
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(tint)
+                        .frame(width: proxy.size.width * value)
+                }
+            }
+            .clipShape(.capsule)
+            .frame(height: 5)
+            .accessibilityRepresentation { ProgressView(value: value) }
     }
 }

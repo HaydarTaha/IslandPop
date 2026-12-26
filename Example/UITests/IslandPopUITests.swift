@@ -64,6 +64,9 @@ final class IslandPopUITests: XCTestCase {
         app.buttons["Download"].tap()
         XCTAssertTrue(card("Connecting").waitForExistence(timeout: 2))
         XCTAssertTrue(card("Downloading map").waitForExistence(timeout: 3))
+        // VoiceOver reads the progress as the card's value.
+        XCTAssertNotNil(card("Downloading map").value as? String)
+        XCTAssertNotEqual(card("Downloading map").value as? String, "")
         keepScreenshot("Progress")
         XCTAssertTrue(card("Map downloaded").waitForExistence(timeout: 6))
         XCTAssertTrue(card("Map downloaded").waitForNonExistence(timeout: 6))
