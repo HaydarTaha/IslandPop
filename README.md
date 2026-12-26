@@ -75,7 +75,7 @@ Requires iOS 17, macOS 14, tvOS 17, watchOS 10 or visionOS 1. It is tested on iP
 - It appears above sheets, full screen covers and alerts, and the rest of the screen keeps working.
 - On the Mac it appears on the screen your window is on, and stays visible if the person switches to another app before it closes.
 - On tvOS, watchOS and visionOS it appears at the top of the view you attach it to, so a sheet covers it.
-- With Reduce Motion on, it fades in place. VoiceOver reads each message aloud, and a message with a button stays open until it's dismissed.
+- With Reduce Motion on, it fades in place. Each message is announced to VoiceOver, and a message with a button stays open until it's dismissed while VoiceOver is on. Nobody has tried it with VoiceOver on a real device yet, so please open an issue if something sounds wrong.
 - Messages follow the person's text size, up to the largest accessibility sizes. At regular sizes, titles and messages show up to four lines each.
 - It isn't a Live Activity: on iPhone and iPad, nothing shows once the person leaves your app.
 
