@@ -14,12 +14,23 @@ targets:
     settings:
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
-      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
       SWIFT_VERSION: "6.0"
     dependencies:
       - package: IslandPop
+  IslandPopExampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "6.0"
+    dependencies:
+      - target: IslandPopExample
 schemes:
   IslandPopExample:
     build:
       targets:
         IslandPopExample: all
+    test:
+      targets: [IslandPopExampleUITests]

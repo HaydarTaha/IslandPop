@@ -97,9 +97,10 @@ struct PopContent: View {
     let pop: Pop
     /// Keeps the content clear of the island's cameras, which sit on top of the card.
     let topPadding: CGFloat
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(alignment: dynamicTypeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
             Image(systemName: pop.systemImage)
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(.white)
@@ -116,12 +117,11 @@ struct PopContent: View {
                         .foregroundStyle(.white.opacity(0.7))
                 }
             }
-            .lineLimit(2)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 4)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
         .padding(.top, topPadding)
         .padding(.bottom, 18)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }

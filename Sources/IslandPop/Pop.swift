@@ -25,7 +25,10 @@ public struct Pop: Identifiable, Equatable, Sendable {
         self.duration = duration
     }
 
-    var announcement: String {
-        [title, message].compactMap { $0 }.joined(separator: ", ")
+    /// Read by VoiceOver when the pop opens. High priority, so the sound of the button that opened it doesn't cut it off.
+    var announcement: AttributedString {
+        var text = AttributedString([title, message].compactMap { $0 }.joined(separator: ", "))
+        text.accessibilitySpeechAnnouncementPriority = .high
+        return text
     }
 }
