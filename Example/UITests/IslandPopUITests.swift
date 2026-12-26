@@ -37,6 +37,38 @@ final class IslandPopUITests: XCTestCase {
         XCTAssertFalse(card("No connection").exists)
     }
 
+    func testShowsAboveASheet() {
+        app.buttons["Open a sheet"].tap()
+        app.buttons["Show from the sheet"].tap()
+        let card = card("Above the sheet")
+        XCTAssertTrue(card.waitForExistence(timeout: 2))
+        keepScreenshot("Above a sheet")
+        // The sheet still gets touches while the pop is open, and the pop gets its own.
+        app.buttons["Close sheet"].tap()
+        XCTAssertTrue(app.staticTexts["This is a sheet"].waitForNonExistence(timeout: 2))
+        XCTAssertTrue(card.exists)
+        card.tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 2))
+    }
+
+    func testButtonRunsAndCanOpenAnotherPop() {
+        app.buttons["Delete ticket"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 2))
+        keepScreenshot("Button")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(card("Ticket restored").waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["Delete ticket"].exists)
+    }
+
+    func testProgressEndsInSuccess() {
+        app.buttons["Download"].tap()
+        XCTAssertTrue(card("Connecting").waitForExistence(timeout: 2))
+        XCTAssertTrue(card("Downloading map").waitForExistence(timeout: 3))
+        keepScreenshot("Progress")
+        XCTAssertTrue(card("Map downloaded").waitForExistence(timeout: 6))
+        XCTAssertTrue(card("Map downloaded").waitForNonExistence(timeout: 6))
+    }
+
     func testFitsInLandscape() {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.buttons["Long message"].tap()
