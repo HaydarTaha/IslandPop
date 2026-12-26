@@ -3,12 +3,19 @@ import SwiftUI
 struct PopContainer: View {
     @Binding var item: Pop?
     let geometry: IslandGeometry
+    /// Where the card is on screen, so touches anywhere else can go to the app.
+    var onFrameChange: (CGRect) -> Void = { _ in }
+    /// Called once the closing animation is over.
+    var onClosed: () -> Void = {}
 
     /// The pop on screen. It outlives `item` so the closing animation still has something to draw.
     @State private var shown: Pop?
     @State private var isOpen = false
     @State private var drag: CGFloat = 0
+    @State private var announced: Pop.ID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -16,33 +23,51 @@ struct PopContainer: View {
                 card(for: shown)
             }
         }
-        .task(id: item?.id) { await itemChanged() }
+        .task(id: Timing(id: item?.id, duration: item?.duration)) { await itemChanged() }
+        .onChange(of: item) { _, new in
+            // The same pop with new content, such as more progress. A different pop goes through `itemChanged`.
+            guard let new, new.id == shown?.id else { return }
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { shown = new }
+        }
+        .popHaptic(for: shown)
+    }
+
+    /// The closing timer only restarts when one of these changes, so moving the progress doesn't keep a pop open.
+    private struct Timing: Equatable {
+        let id: Pop.ID?
+        let duration: Duration?
     }
 
     private func card(for pop: Pop) -> some View {
         let isExpanded = isOpen || reduceMotion
-        return PopContent(pop: pop, topPadding: geometry.hasIsland ? 44 : 18)
+        return PopContent(pop: pop, width: geometry.expandedWidth, topPadding: geometry.topPadding) { item = nil }
             .frame(width: geometry.expandedWidth)
             .fixedSize(horizontal: false, vertical: true)
             .opacity(isOpen ? 1 : 0)
             .blur(radius: isExpanded ? 0 : 8)
             .scaleEffect(isExpanded ? 1 : 0.6, anchor: .top)
             .frame(
-                width: isExpanded ? geometry.expandedWidth : IslandGeometry.collapsedSize.width,
-                height: isExpanded ? nil : IslandGeometry.collapsedSize.height,
+                width: isExpanded ? geometry.expandedWidth : geometry.collapsedSize.width,
+                height: isExpanded ? nil : geometry.collapsedSize.height,
                 alignment: .top
             )
             .background(.black)
-            .clipShape(.rect(cornerRadius: isExpanded ? 36 : IslandGeometry.collapsedSize.height / 2, style: .continuous))
+            .clipShape(shape(isExpanded: isExpanded))
             .contentShape(.rect)
             .opacity(cardOpacity)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onFrameChange($0) }
             .offset(y: drag + (isExpanded ? geometry.top : geometry.collapsedTop))
             .onTapGesture { item = nil }
+            #if !os(tvOS)
             .gesture(swipeUp)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(Text("Dismisses the message"))
-            .accessibilityAction(.escape) { item = nil }
+            #endif
+    }
+
+    private func shape(isExpanded: Bool) -> some Shape {
+        let closed = geometry.collapsedSize.height / 2
+        let top = isExpanded ? geometry.topCornerRadius : min(closed, geometry.topCornerRadius)
+        let bottom = isExpanded ? geometry.bottomCornerRadius : min(closed, geometry.bottomCornerRadius)
+        return .rect(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
     }
 
     private var cardOpacity: Double {
@@ -50,6 +75,7 @@ struct PopContainer: View {
         reduceMotion && !isOpen ? 0 : 1
     }
 
+    #if !os(tvOS)
     private var swipeUp: some Gesture {
         DragGesture(minimumDistance: 8)
             .onChanged { drag = min(0, $0.translation.height) / 3 }
@@ -58,6 +84,7 @@ struct PopContainer: View {
                 withAnimation(.snappy) { drag = 0 }
             }
     }
+    #endif
 
     private func itemChanged() async {
         guard let pop = item else {
@@ -71,11 +98,16 @@ struct PopContainer: View {
             guard !Task.isCancelled else { return }
         }
         withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.5, bounce: 0.28)) {
-            shown = pop
+            shown = item ?? pop
             isOpen = true
         }
-        AccessibilityNotification.Announcement(pop.announcement).post()
+        if announced != pop.id {
+            announced = pop.id
+            AccessibilityNotification.Announcement(pop.announcement).post()
+        }
 
+        // Finding a button takes longer with these on, so a pop that has one waits.
+        if pop.action != nil, voiceOver || switchControl { return }
         guard let duration = pop.duration else { return }
         try? await Task.sleep(for: duration)
         guard !Task.isCancelled else { return }
@@ -83,45 +115,33 @@ struct PopContainer: View {
     }
 
     private func close() async {
-        guard shown != nil else { return }
-        withAnimation(reduceMotion ? .easeIn(duration: 0.2) : .spring(duration: 0.4, bounce: 0.1)) {
-            isOpen = false
+        if shown != nil {
+            withAnimation(reduceMotion ? .easeIn(duration: 0.2) : .spring(duration: 0.4, bounce: 0.1)) {
+                isOpen = false
+            }
+            try? await Task.sleep(for: .milliseconds(420))
+            guard !Task.isCancelled else { return }
+            shown = nil
         }
-        try? await Task.sleep(for: .milliseconds(420))
-        guard !Task.isCancelled else { return }
-        shown = nil
+        onClosed()
     }
 }
 
-struct PopContent: View {
-    let pop: Pop
-    /// Keeps the content clear of the island's cameras, which sit on top of the card.
-    let topPadding: CGFloat
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        HStack(alignment: dynamicTypeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
-            Image(systemName: pop.systemImage)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(pop.tint, in: .rect(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(pop.title)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                if let message = pop.message {
-                    Text(message)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
-                }
+extension View {
+    @ViewBuilder
+    fileprivate func popHaptic(for pop: Pop?) -> some View {
+        #if os(visionOS)
+        self
+        #else
+        sensoryFeedback(trigger: pop?.id) { _, _ in
+            switch pop?.haptic {
+            case .tap: .impact(weight: .light)
+            case .success: .success
+            case .warning: .warning
+            case .error: .error
+            case nil: nil
             }
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 4)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, topPadding)
-        .padding(.bottom, 18)
+        #endif
     }
 }

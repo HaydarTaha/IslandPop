@@ -23,7 +23,11 @@ jobs:
           id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
           test "$id" != null
           echo "DESTINATION=id=$id" >> "$GITHUB_ENV"
-      - name: Test the package
+      - name: Test on macOS
+        run: swift test
+      - name: Test on iOS
         run: xcodebuild test -scheme IslandPop -destination "$DESTINATION" -quiet
       - name: Build the example and its interface tests
         run: xcodebuild build-for-testing -project Example/IslandPopExample.xcodeproj -scheme IslandPopExample -destination "$DESTINATION" -quiet
+      - name: Build the example for macOS
+        run: xcodebuild build -project Example/IslandPopExample.xcodeproj -scheme IslandPopExample -destination 'platform=macOS' -quiet

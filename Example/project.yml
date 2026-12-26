@@ -3,17 +3,21 @@ options:
   bundleIdPrefix: dev.haydartaha
   deploymentTarget:
     iOS: "17.0"
+    macOS: "14.0"
 packages:
   IslandPop:
     path: ..
 targets:
   IslandPopExample:
     type: application
-    platform: iOS
+    platform: auto
+    supportedDestinations: [iOS, macOS]
     sources: [Sources]
     settings:
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      PRODUCT_BUNDLE_IDENTIFIER: dev.haydartaha.IslandPopExample
+      "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
       INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
       SWIFT_VERSION: "6.0"
     dependencies:
