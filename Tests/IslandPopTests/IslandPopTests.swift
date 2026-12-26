@@ -28,8 +28,12 @@ import Testing
 
 @Suite struct PopTests {
     @Test func announcementJoinsTitleAndMessage() {
-        #expect(Pop("Saved").announcement == "Saved")
-        #expect(Pop("Saved", message: "All changes are safe").announcement == "Saved, All changes are safe")
+        #expect(String(Pop("Saved").announcement.characters) == "Saved")
+        #expect(String(Pop("Saved", message: "All changes are safe").announcement.characters) == "Saved, All changes are safe")
+    }
+
+    @Test func announcementIsHighPriority() {
+        #expect(Pop("Saved").announcement.accessibilitySpeechAnnouncementPriority == .high)
     }
 
     @Test func samePopShownTwiceHasTwoIdentities() {

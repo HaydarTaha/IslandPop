@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pick a simulator
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          test "$id" != null
+          echo "DESTINATION=id=$id" >> "$GITHUB_ENV"
+      - name: Test the package
+        run: xcodebuild test -scheme IslandPop -destination "$DESTINATION" -quiet
+      - name: Build the example and its interface tests
+        run: xcodebuild build-for-testing -project Example/IslandPopExample.xcodeproj -scheme IslandPopExample -destination "$DESTINATION" -quiet

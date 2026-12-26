@@ -1,5 +1,7 @@
 # IslandPop
 
+[![Tests](https://github.com/HaydarTaha/IslandPop/actions/workflows/tests.yml/badge.svg)](https://github.com/HaydarTaha/IslandPop/actions/workflows/tests.yml)
+
 Short in-app messages that open out of the Dynamic Island, for SwiftUI.
 
 <img src="Docs/demo.gif" width="402" alt="A message about the Kadıköy ferry opens out of the Dynamic Island and closes back into it.">
@@ -41,6 +43,7 @@ Requires iOS 17 or later.
 
 - On iPhones without a Dynamic Island, the message slides down from the top of the screen.
 - With Reduce Motion on, it fades in place. VoiceOver reads each message aloud.
+- Messages follow the person's text size, up to the largest accessibility sizes. At regular sizes, titles and messages show up to four lines each.
 - It draws inside your app's own view, so a sheet or full screen cover appears above it. Add `islandPop` inside the sheet if you need messages there.
 - It isn't a Live Activity: nothing shows once the person leaves your app.
 
