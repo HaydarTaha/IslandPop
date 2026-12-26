@@ -1,10 +1,14 @@
 # IslandPop
 
 [![Tests](https://github.com/HaydarTaha/IslandPop/actions/workflows/tests.yml/badge.svg)](https://github.com/HaydarTaha/IslandPop/actions/workflows/tests.yml)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FHaydarTaha%2FIslandPop%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/HaydarTaha/IslandPop)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FHaydarTaha%2FIslandPop%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/HaydarTaha/IslandPop)
 
 Short in-app messages that open out of the Dynamic Island, for SwiftUI. On a MacBook they open out of the camera notch.
 
 <img src="Docs/demo.gif" width="402" alt="A message about the Kadıköy ferry opens out of the Dynamic Island and closes back into it.">
+
+<img src="Docs/demo-mac.gif" width="760" alt="On a MacBook, messages open out of the camera notch: a ferry about to leave, a deleted ticket with an Undo button, and a download with a progress bar.">
 
 ## Use it
 
