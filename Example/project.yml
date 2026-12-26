@@ -1,0 +1,25 @@
+name: IslandPopExample
+options:
+  bundleIdPrefix: dev.haydartaha
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  IslandPop:
+    path: ..
+targets:
+  IslandPopExample:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+      SWIFT_VERSION: "6.0"
+    dependencies:
+      - package: IslandPop
+schemes:
+  IslandPopExample:
+    build:
+      targets:
+        IslandPopExample: all
